@@ -13,6 +13,7 @@ rem ======================================================================
 
 cd /d "%~dp0"
 set "MAXCH=12"
+set "LIMIT=10000000"
 
 where py >nul 2>nul
 if errorlevel 1 (
@@ -24,11 +25,12 @@ if errorlevel 1 (
 echo =================  STEP 1/3  BUILD INPUTS  =================
 echo Source files : qa_full / qa_pairs / intent_qa (+ compound table)
 echo Max chars    : %MAXCH%
+echo Sample limit : %LIMIT%
 echo Output       : expertnet\zh\qa_inputs.jsonl
 echo ============================================================
 echo.
 
-py "%~dp0tools\build_qa_inputs.py" --full --max-chars %MAXCH%
+py "%~dp0tools\build_qa_inputs.py" --full --max-chars %MAXCH% --limit %LIMIT%
 
 echo.
 echo Done. Next: double-click npc_qa_pipeline.bat

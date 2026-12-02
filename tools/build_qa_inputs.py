@@ -37,12 +37,16 @@ def main():
     parser.add_argument("--full", action="store_true",
                         help="把整张组合句表疑问化，生成几十万级输入")
     parser.add_argument("--max-chars", type=int, default=12)
+    parser.add_argument("--limit", type=int, default=0,
+                        help="随机采样上限，0 为全量")
     args = parser.parse_args()
 
     inputs, seen = [], set()
 
     def add(text):
         text = (text or "").strip()
+        if len(text.rstrip("？。！")) > args.max_chars:
+            return
         if text and text not in seen:
             seen.add(text)
             inputs.append(text)
@@ -58,25 +62,60 @@ def main():
                     continue
 
     if args.full:
-        _, fixed = load_rows(EX, 1, 31)
-        for row in fixed:
-            if row["pattern"] == "fixed":
-                continue
-            template = Q.get(row["pattern"])
-            if not template:
-                continue
-            values = {
-                "s": FLIP.get(row.get("subj", ""), row.get("subj", "")),
-                "v": row.get("verb", ""), "o": row.get("obj", ""),
-                "a": row.get("adj", ""), "p": row.get("place", ""),
-                "adv": row.get("adv", ""),
-            }
-            try:
-                text = template.format(**values)
-            except KeyError:
-                continue
-            if len(text.rstrip("？")) <= args.max_chars:
-                add(text)
+        from tools.input_vocab import ADJS, OBJECTS, PLACES, SUBJ, VERB_GROUPS
+        ALL_OBJS = [o for items in OBJECTS.values() for o in items]
+        TIMES = ["", "今天", "昨天", "明天"]
+        for verb, groups in VERB_GROUPS.items():
+            for obj in ALL_OBJS:
+                for subj in SUBJ:
+                    for t in TIMES:
+                        add(f"{t}{subj}{verb}{obj}吗？")
+                        add(f"{t}{subj}不{verb}{obj}吗？")
+                    add(f"{subj}想{verb}{obj}吗？")
+                    add(f"{subj}会{verb}{obj}吗？")
+                    add(f"{subj}喜欢{verb}{obj}吗？")
+                    add(f"{subj}没有{verb}{obj}吗？")
+                    add(f"{subj}{verb}了{obj}吗？")
+                    add(f"{subj}把{obj}{verb}了吗？")
+        for obj in ALL_OBJS:
+            for place in PLACES:
+                add(f"{obj}在{place}吗？")
+                for subj in SUBJ:
+                    add(f"{subj}在{place}看{obj}吗？")
+        for place in PLACES:
+            for subj in SUBJ:
+                add(f"{subj}在{place}吗？")
+        for subj in SUBJ:
+            for adj in ADJS:
+                add(f"{subj}很{adj}吗？")
+        for obj in ALL_OBJS:
+            for adj in ADJS:
+                add(f"{obj}是{adj}的吗？")
+                add(f"{obj}是{adj}的。")
+                for subj in SUBJ:
+                    add(f"{subj}的{obj}很{adj}吗？")
+                    add(f"{subj}觉得{obj}很{adj}吗？")
+                    add(f"{subj}很{adj}。")
+        # 玩家陈述/祈使：让输入覆盖“我/我要/给我”这类说法
+        for verb, groups in VERB_GROUPS.items():
+            for obj in ALL_OBJS:
+                add(f"我{verb}{obj}。")
+                for place in PLACES:
+                    add(f"我在{place}{verb}{obj}。")
+                    for subj in SUBJ:
+                        add(f"{subj}在{place}{verb}{obj}。")
+        for obj in ALL_OBJS:
+            add(f"给我{obj}。")
+            add(f"我要{obj}。")
+            add(f"{obj}在哪？")
+            add(f"{obj}是什么？")
+        for subj in SUBJ:
+            add(f"{subj}在做什么？")
+            add(f"{subj}是谁？")
+
+    if args.limit and len(inputs) > args.limit:
+        import random
+        inputs = random.Random(13).sample(inputs, args.limit)
 
     with open(OUT, "w", encoding="utf-8") as fh:
         for text in inputs:

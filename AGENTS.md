@@ -332,8 +332,10 @@ python tools/chat_web.py --lang zh --port 7861
 
 - 配置：`npc_profile.json`（name / persona / max_chars / forbid / api / io）。
 - 输入：`expertnet/zh/qa_inputs.jsonl`，由
-  `python tools/build_qa_inputs.py --full --max-chars 12` 生成（合并已有标注 +
-  组合句疑问化去重，当前 17,862 条）。
+  `python tools/build_qa_inputs.py --full --max-chars 12 --limit 10000000`
+  生成。词表在 `tools/input_vocab.py`（12 主语 / 30 处所 / 8 组宾语 /
+  70+ 动词 / 120 形容词），**不做搭配过滤**（玩家故意说“我吃太阳”也要有输入），
+  全量去重后 **682 万条（266MB）**。
 - 三件套（都可以双击）：
   1. `npc_build_inputs.bat` → 生成 `expertnet/zh/qa_inputs.jsonl`（输入端）；
   2. `npc_qa_pipeline.bat` → 批量生成回答，追加到 `io.output`；

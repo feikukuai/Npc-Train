@@ -334,9 +334,14 @@ python tools/chat_web.py --lang zh --port 7861
 - 输入：`expertnet/zh/qa_inputs.jsonl`，由
   `python tools/build_qa_inputs.py --full --max-chars 12` 生成（合并已有标注 +
   组合句疑问化去重，当前 17,862 条）。
-- 运行：双击 `npc_qa_pipeline.bat`，或
-  `set AMD_KEY=rc-...` 后
-  `py tools/npc_qa_pipeline.py --profile npc_profile.json`。
+- 三件套（都可以双击）：
+  1. `npc_build_inputs.bat` → 生成 `expertnet/zh/qa_inputs.jsonl`（输入端）；
+  2. `npc_qa_pipeline.bat` → 批量生成回答，追加到 `io.output`；
+  3. `npc_qa_report.bat` → 成功率/长度/重复/抽检，并导出 `qa_report.csv`。
+- 命令行等价：
+  `python tools/build_qa_inputs.py --full --max-chars 12` →
+  `py tools/npc_qa_pipeline.py --profile npc_profile.json` →
+  `py tools/qa_report.py --profile npc_profile.json --csv qa.csv`。
 - 断点续跑：输出文件里 ok=true 的输入自动跳过；`STOP.flag` 安全停止。
 - 限速：`api.rpm`（默认 18/分钟）；429 自动等 60s；批量 `io.batch`（默认 12）。
 - 汇总：`py tools/qa_report.py --profile npc_profile.json --csv qa.csv`，

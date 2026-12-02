@@ -324,3 +324,27 @@ python tools/chat_web.py --lang zh --port 7861
   `bank_report.json` 是整句库基线。
 - 公开仓库：<https://github.com/feikukuai/Npc-Train>；创空间：
   <https://www.modelscope.cn/studios/feihukuai/PyBot-ZH>。
+
+## 11. NPC 单轮 QA 标注管线（可复用，2026-12）
+
+目的：给任意 NPC 生成一张「玩家输入 → 回答」的闭集表，单轮回答可控。
+脚本参考 NovelPipeline 的断点/限速/STOP 结构。
+
+- 配置：`npc_profile.json`（name / persona / max_chars / forbid / api / io）。
+- 输入：`expertnet/zh/qa_inputs.jsonl`，由
+  `python tools/build_qa_inputs.py --full --max-chars 12` 生成（合并已有标注 +
+  组合句疑问化去重，当前 17,862 条）。
+- 运行：双击 `npc_qa_pipeline.bat`，或
+  `set AMD_KEY=rc-...` 后
+  `py tools/npc_qa_pipeline.py --profile npc_profile.json`。
+- 断点续跑：输出文件里 ok=true 的输入自动跳过；`STOP.flag` 安全停止。
+- 限速：`api.rpm`（默认 18/分钟）；429 自动等 60s；批量 `io.batch`（默认 12）。
+- 汇总：`py tools/qa_report.py --profile npc_profile.json --csv qa.csv`，
+  输出成功率、长度分布、重复 top5、抽检样例。
+- 换 NPC：只改 `npc_profile.json` 的 persona / max_chars / inputs / output，
+  代码不用动。
+- 成本参考：17,862 条 / 12 = 1,489 次请求；18 rpm ≈ 1.4 小时。
+- 注意：回答超过 `max_chars`、JSON 解析失败、键对不上都会记为 ok=false，
+  下次重跑会补；模型返回的键会做去标点/语气词的宽松匹配。
+- 边界：这张表只保证“单轮、表内输入”的正确性；多轮组合是 N^轮数，
+  不可穷举，靠每轮查表 + 状态记忆。

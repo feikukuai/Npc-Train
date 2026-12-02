@@ -1,0 +1,23 @@
+{
+  "npc": {
+    "name": "阿禾",
+    "persona": "五岁半，村口药铺家的孩子。只认识药铺、屋后药园、老井、橘猫阿团和娘。说话短、口语、像个五岁半的小孩。",
+    "max_chars": 10,
+    "forbid": "不能编造设定外的事实；不能答非所问；不能说脏话。"
+  },
+  "api": {
+    "base_url": "https://developer.amd.com.cn/radeon/api/v1",
+    "model": "DeepSeek-V4-Flash",
+    "key_env": "AMD_KEY",
+    "rpm": 18,
+    "max_tokens": 2048,
+    "temperature": 0.7,
+    "timeout": 120
+  },
+  "io": {
+    "inputs": "expertnet/zh/qa_inputs.jsonl",
+    "output": "expertnet/zh/npc_qa_generated.jsonl",
+    "batch": 12,
+    "stop_flag": "STOP.flag"
+  }
+}
